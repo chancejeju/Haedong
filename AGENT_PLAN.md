@@ -9,6 +9,12 @@
 기본 JS 실행, 짧은 tick, 변경 기능 작동 및 기존/신규 저장 roundtrip. 강제 인접국 전쟁→출정→보급 소비→전투/점령 또는 철수→휴전 시나리오 실행. 저보급 출정 거부 및 진행 중 보급 고갈 철수 확인. 휴전 중 재선전포고 거부, 동맹 요청의 수락/거절 및 관계 변화 확인. 위임 off/예외에서 신규 자동 행동 없음, AI 활성 상태에서 최소 한 가지 실제 외교·군사 결정 확인. 음수 재고/중복 점령/무상 자원 생성 금지. 동일 head REVIEW/QA PASS 후 병합. 장기 전쟁, 상세 전투 밸런스, 다국가 연쇄 동맹, 모바일 실제 검증은 통합 단계 이관.
 ## 후속
 역사 문화→AI 위임 잔여→탐험→UI 저장 복구→통합 검증. 기존 정치 및 재정 이관 항목 보존.
+## 후속 준비 명세 — HISTORY-CULTURE-01 (외교·군사 병합 이후 착수)
+2026-12-06, main 게임 blob 8f7a1793ecbe2cdc6c0794653ac95912f6783dd8 기준 소스 감사. 외교·군사 명세가 현재 우선이며 이 후속 묶음은 선행 PR 병합 후 재확인. 기존 cultureInvest/cultureTick, branchRespond, learnUnique, inheritTalent, expansionTick 및 historyUI를 재사용하고 중복 시스템을 만들지 않는다.
+- 문화와 정치 연동: cultureTick의 결속 변화에 기존 politics.support 및 control을 제한적으로 연결하고 점령 후 문화 전승/고유 기술/유산은 지역에 보존. 전승 선택 자체에 우열 보정 금지. cultureInvest 및 learnUnique의 비용·선행조건 유지. AI 문화 투자 추가 시 delegated의 실제 분야 키와 지역 예외, monthlyBudget 및 reserve를 확인하여 연결; 적합한 키가 없으면 수동만 제공하고 AI 단계로 이관.
+- 역사 분기 및 생성 연대기: branchRespond의 기존 연도/중복/비용 제한 유지. event, rulerTick, annex, inheritTalent 및 expansionTick의 기존 기록 경로를 활용하여 gameplay.expansion.chronicle에 주요 계승·영토 변화·역사 선택을 구조화된 월/지역/국가/유형/설명으로 기록. 기존 chronicle 형식과 소비 UI를 먼저 확인하고 호환 확장; 동일 사건 중복 기록 금지, 상한 설정. historyUI/expansionPanel에서 실제 역사 참고와 게임 생성 기록을 명확히 구분. 신화 off에서 신규 창작 신화 사건 발생 금지, 실제 역사 결과 강제 금지.
+- 테스트: reset 후 소유 지역에서 cultureInvest 성공 시 정확한 국고 차감 및 level 증가, 부족 시 무변경. learnUnique 선행조건 실패/성공과 점령 후 보존 확인. branchRespond는 미래 연도/중복/국고 부족 거부 및 선택 성공 시 기록 1회 확인. 강제 계승·점령으로 생성 기록 확인, 문화 결속 변화와 정치/통제 연동 확인. 신화 off/on에서 사건 선택 후보를 강제 검증. snapshot/restore로 기존 저장 기본값 및 신규 기록 보존, 짧은 tick과 JS 실행. 실제 실행 결과만 QA에 기록. 장기 문화 균형 및 모바일 검증은 통합 단계 이관.
+
 ---
 # AGENT_PLAN — POLITICS-01
 2026-12-06. 기준 main 게임 blob 0bdc98e60ba11c122a4d5c5a79be182a3515149d. 열린 PR 없음. DELEGATION-02의 금융/기업 토글, 정지 옵션, 종료 보고가 main에 존재함을 소스 확인. 독립 테스트 재수행은 하지 않았으며 잔여 전략 차별화 및 예외/예산 검증은 AI 단계와 통합 단계에 남김.
