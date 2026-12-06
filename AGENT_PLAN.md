@@ -1,3 +1,15 @@
+# 2026-12-07 — 우선순위 갱신 / GRAPHICS-G2-G3-G5
+기준 main 3084e10ad1c2f7568e8a4931bb2fad2cf8a42529, 게임 blob d29755e4024e50247205006e19d415896baecd48. PR #6 병합 및 열린 PR 없음 확인. AGENT_TEAM 최신 사용자 확정 방향 우선. G1/G5 첫 패스와 명령 구조는 render의 command-nav/workspace/map-panel/management/event-strip 및 SVG 음영으로 소스 확인. 외교·군사도 diplomacyUI의 전쟁 목적/휴전 표시가 존재하므로 이전 대기 명세를 그대로 재구현하지 말고 선행 PR 결과를 확인한다. 실제 브라우저 및 QA 재실행은 하지 않았다.
+## 다음 단일 PR: 지도 정보 레이어 + 도시 지휘 화면 (G2/G5 후속)
+- render의 SVG paths/geoCenters/world 및 routeOverlay 재사용. 기존 지역 선택 selectRegion(i), mode/zoom/showLabels/showRoutes 보존. 도시 표식은 기존 지역 중심과 시설 levels, 군사 표식은 army/campaign 기반으로만 표시. 낮은 확대에서는 선택 지역 및 주요 거점만, 높은 확대에서 상세 표식; 장식 레이어 pointer-events=none, 선택 경로 보존. 소유국이 다른 경계 강조는 실제 인접/경계 데이터가 있는 범위만 사용하고 임의 지리 정확성 주장 금지.
+- management 제목 아래 선택 지역의 인구 pop(p), 국고 cash, 식량 food(p), 병력 army, 통제율 control, 소유국 및 직접 경영/조회 상태를 요약. 기존 h 및 모든 탭/act/own 권한 유지. command-nav의 16개 기존 탭 누락 금지. event-strip은 logs와 gameplay.history의 최근 기록을 읽기 전용으로 표시, 중복/무제한 렌더 방지. 모바일에서 지도와 명령·상세 패널 접근 가능하도록 CSS만 조정하고 저장 스키마 변경 금지.
+- 테스트: reset/startGame 후 render, 모든 기존 탭 순회 및 selectRegion으로 내 지역/타국 전환; 버튼 권한과 기존 행동 유지. army/campaign/levels를 테스트 fixture로 변경해 표식 변화 및 zoom/모드/교통망 토글 확인. render 전후 snapshot의 게임 상태 불변(의도한 UI 선택 필드 제외), 짧은 tick 및 snapshot/restore. 실제 화면에서 768/1024px 및 데스크톱의 패널 겹침, 터치 영역 44px 이상, 일반 텍스트 대비 4.5:1 목표 검증; 실제 브라우저 미실행은 통합 이관으로 기록하고 그래픽 완료 선언 금지.
+## 후속 G3 인물 표현
+- familyTable(p), organizationUI(p), render의 인재 탭에서 기존 인재 ID/관직/가문/시대 데이터를 읽어 독자적인 시대별 복식 실루엣과 가문 표식 표시. 기존 인재 능력·선발·관직 규칙과 저장 유지. 외부 에셋 복제 금지. 실제 일러스트 확보 전에는 임시 표식으로 명시하며 완성으로 간주하지 않는다.
+- 테스트: 동일 인재의 반복 렌더 일관성, 시대 변경 및 구형 저장에서 안전한 기본 표현, 인재 등용/관직 배치/가문 표 기존 동작, 모바일 가독성. 기본 JS/tick/roundtrip 및 동일 head REVIEW/QA PASS.
+- 그래픽 후속과 기존 기능 알파 순서는 팀장 규정에 따라 조정. 기존 역사·문화/위임/탐험/저장 명세는 아래 보존.
+
+---
 # AGENT_PLAN — DIPLOMACY-MILITARY-01
 2026-12-06. 기준 main 게임 blob 8f7a1793ecbe2cdc6c0794653ac95912f6783dd8. PR #4 병합 확인, 정통성/야망/파벌 소스 반영 확인. 열린 PR 없음. 독립 정치 QA 재실행 없음.
 ## 다음 최소 플레이 가능 기능
