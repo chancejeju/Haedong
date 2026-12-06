@@ -15,6 +15,13 @@
 - 역사 분기 및 생성 연대기: branchRespond의 기존 연도/중복/비용 제한 유지. event, rulerTick, annex, inheritTalent 및 expansionTick의 기존 기록 경로를 활용하여 gameplay.expansion.chronicle에 주요 계승·영토 변화·역사 선택을 구조화된 월/지역/국가/유형/설명으로 기록. 기존 chronicle 형식과 소비 UI를 먼저 확인하고 호환 확장; 동일 사건 중복 기록 금지, 상한 설정. historyUI/expansionPanel에서 실제 역사 참고와 게임 생성 기록을 명확히 구분. 신화 off에서 신규 창작 신화 사건 발생 금지, 실제 역사 결과 강제 금지.
 - 테스트: reset 후 소유 지역에서 cultureInvest 성공 시 정확한 국고 차감 및 level 증가, 부족 시 무변경. learnUnique 선행조건 실패/성공과 점령 후 보존 확인. branchRespond는 미래 연도/중복/국고 부족 거부 및 선택 성공 시 기록 1회 확인. 강제 계승·점령으로 생성 기록 확인, 문화 결속 변화와 정치/통제 연동 확인. 신화 off/on에서 사건 선택 후보를 강제 검증. snapshot/restore로 기존 저장 기본값 및 신규 기록 보존, 짧은 tick과 JS 실행. 실제 실행 결과만 QA에 기록. 장기 문화 균형 및 모바일 검증은 통합 단계 이관.
 
+## 후속 준비 명세 — DELEGATION-03 / EXPLORATION-01 (역사·문화 병합 후)
+2026-12-06, main 게임 blob 8f7a1793ecbe2cdc6c0794653ac95912f6783dd8 기준. 외교·군사 및 역사·문화 우선순위 유지. 아래는 구현 전 선행 변경 재확인 필요.
+- DELEGATION-03: syncDelegation, delegated, setDelegation, delegationUI, automate, monthlyBudget를 재사용. 현재 경제 성장/기술 발전 모두 산업 목표로 매핑되므로 전략별 실제 행동 우선순위를 분리: 경제는 수지·기업, 기술은 연구, 내정은 식량·민심, 군사는 보급 가능한 출정, 균형은 위기 우선. 신규 지출은 각 지역의 잔여 월 예산과 비축 중 작은 값 이하, 실제 성공 비용만 auto.spent에 1회 반영. diplomacyTick의 국가 단위 delegated 호출만으로 예외 지역을 선택하지 말고 실제 지출 지역 검사. internationalTrade의 기존 협정 이행과 신규 협정 결정을 구분. bankTick/firmTick의 기존 채무·생산 이행은 유지하되 신규 자동 대출/투자와 산업 확장에는 해당 분야 권한 적용. autoTransport/industryDelegate의 건설·산업 토글 혼용 점검. 기존 개별 위임은 통합 위임 미사용 시 유지; 통합 위임 중 예외 지역의 독립 설정은 UI에 명시하고 통합 명령으로 덮어쓰지 않는다.
+- 테스트: 동일 seed 및 동일 자원·관직 상태 복제 후 전략별 automate/관련 tick 실행, 연구·산업·군사·안정 행동 또는 보류 이유가 실제로 달라지는지 확인. 분야 하나씩 off, 예외 지역, 전체 해제, 기간 종료 및 신규 영토에서 신규 자동 행동과 비용 기록 검사. 예산 0/비축 미달에서 신규 지출 0, 진행 계약의 정상 이행 확인. delegationUI 상태·전략·보고 표시와 snapshot/restore 보존 확인.
+- EXPLORATION-01: exploreRegion, expansionTick, expansionPanel 및 gameplay.expansion.discoveries를 확장. 기존 비용 300/6개월을 알파 기본값으로 유지. p.expedition에 시작 소유자·시작 월·잔여 기간 기록, 발견 지역/유형별 1회 보상 및 발견 기록; 점령으로 소유자가 바뀌면 원정 종료(추가 보상·환급 없음)라는 알파 제안. 기존 창작 유물 명시 유지, 신화 전용 발견은 myth 활성 시에만 후보 포함. 수동은 act/own 경로, 자동은 delegated('exploration',p)와 예산·비축 검사 후 동일 시작 함수 사용. UI에 진행·발견·중복/비용 부족·취소 이유 표시. 기존 expedition/discoveries 저장은 안전하게 기본값 보완.
+- 테스트: 소유 지역 국고 300 이상에서 시작 시 정확히 300 차감, 중복 시작/타국/부족 거부. expansionTick 6회 후 발견 1건·문화 포인트 10 증가, 추가 tick 및 재탐험에서 동일 보상 중복 없음. 중간 저장 복구 후 남은 기간만 진행, 소유권 변경 시 보상 없음. 위임 on/off·예외·예산 부족에서 자동 시작 여부와 spent 검증. 신화 off 후보 검사. 기본 JS 실행·짧은 tick·저장 roundtrip 및 동일 head REVIEW/QA PASS 필수. 상세 전략 가중치·탐험 보상 균형·장기 및 모바일 검증은 통합 이관.
+
 ---
 # AGENT_PLAN — POLITICS-01
 2026-12-06. 기준 main 게임 blob 0bdc98e60ba11c122a4d5c5a79be182a3515149d. 열린 PR 없음. DELEGATION-02의 금융/기업 토글, 정지 옵션, 종료 보고가 main에 존재함을 소스 확인. 독립 테스트 재수행은 하지 않았으며 잔여 전략 차별화 및 예외/예산 검증은 AI 단계와 통합 단계에 남김.
