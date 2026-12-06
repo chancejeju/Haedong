@@ -22,6 +22,14 @@
 - EXPLORATION-01: exploreRegion, expansionTick, expansionPanel 및 gameplay.expansion.discoveries를 확장. 기존 비용 300/6개월을 알파 기본값으로 유지. p.expedition에 시작 소유자·시작 월·잔여 기간 기록, 발견 지역/유형별 1회 보상 및 발견 기록; 점령으로 소유자가 바뀌면 원정 종료(추가 보상·환급 없음)라는 알파 제안. 기존 창작 유물 명시 유지, 신화 전용 발견은 myth 활성 시에만 후보 포함. 수동은 act/own 경로, 자동은 delegated('exploration',p)와 예산·비축 검사 후 동일 시작 함수 사용. UI에 진행·발견·중복/비용 부족·취소 이유 표시. 기존 expedition/discoveries 저장은 안전하게 기본값 보완.
 - 테스트: 소유 지역 국고 300 이상에서 시작 시 정확히 300 차감, 중복 시작/타국/부족 거부. expansionTick 6회 후 발견 1건·문화 포인트 10 증가, 추가 tick 및 재탐험에서 동일 보상 중복 없음. 중간 저장 복구 후 남은 기간만 진행, 소유권 변경 시 보상 없음. 위임 on/off·예외·예산 부족에서 자동 시작 여부와 spent 검증. 신화 off 후보 검사. 기본 JS 실행·짧은 tick·저장 roundtrip 및 동일 head REVIEW/QA PASS 필수. 상세 전략 가중치·탐험 보상 균형·장기 및 모바일 검증은 통합 이관.
 
+
+## 후속 준비 명세 — UI-SAVE-01 / INTEGRATION-01 (탐험 병합 후)
+2026-12-06, main 게임 blob 8f7a1793ecbe2cdc6c0794653ac95912f6783dd8 기준. restore가 구형 지역 확장 시 검증 전 reset() 호출, saveGame이 주 저장 검증 없이 백업 덮어쓰기하는 경로를 소스에서 확인. 실제 장애 재현은 미실행.
+- UI-SAVE-01: snapshot/validateSave/restore를 파싱→임시 객체 마이그레이션→검증→성공 시에만 stop 및 전역 상태 교체 순서로 분리. 구형 지역 생성은 reset에서 부작용 없는 함수로 분리. version 82 호환 유지, 신규 기능 필드 기본값 보완, 잘못된 참조·비유한 수치 거부. 실패 시 world/month/gameplay/선택 지역/speed 불변. saveGame은 유효한 주 저장만 백업 후보로 사용하고 쓰기 실패 시 정상 백업 보존. loadGame/backupLoad/slotLoad/importGame 공통 복구 경로, saveUI에 실패 및 복구 여부 표시.
+- render의 지역/탭/스크롤 보존, act/own 및 각 기능 UI의 타국·비용·권한 제한과 실패 이유 표시. 기존 슬롯 1~3 및 파일 내보내기 유지. 신규 버튼은 실제 상태 변경에 연결. 알파 DOM stub 및 기본 화면 확인, 실제 iPad 검증은 통합 이관.
+- 테스트: reset→tick 3회→snapshot→restore→snapshot 필드별 비교, 진행 중 전쟁·탐험·위임·사건 포함. 잘못된 JSON/version/구형 길이+잘못된 필드/잘못된 참조 각각 실패 전후 snapshot 및 speed 동일 확인. 정상 구형 fixture 확장 후 기존 지역 및 인재 ID 보존. localStorage stub으로 정상/손상 주 저장, 정상 백업, 쓰기 예외, 빈 슬롯 조합 검증. 신규 UI 소유/비소유 버튼 및 실제 행동 검사. 기본 JS 실행·짧은 tick·동일 head REVIEW/QA PASS 필수.
+- INTEGRATION-01: 전체 기능 main 반영 후 reset/tick/snapshot/restore 및 기능 함수로 seed 고정 120/360/1200 tick 무위임·통합 위임·AI 시나리오 실행. 월별 국고/재고/인구/소유권/인재 ID/전쟁/위임 비용 기록. 강제 재정 위기·계승·반란·보급 고갈·탐험 소유권 변경·저장 손상 별도 검증. 이전 PR 이관 항목 재현→수정→회귀 검증. 실제 iPad 검증 미실행 시 명시하고 완료로 간주하지 않음. 알파와 정식 완료 구분, 장기·회계·저장·모바일 검증 및 누적 결함 처리 후 팀장만 정식 선언. 상세 균형 수치는 통합 결과로 결정.
+
 ---
 # AGENT_PLAN — POLITICS-01
 2026-12-06. 기준 main 게임 blob 0bdc98e60ba11c122a4d5c5a79be182a3515149d. 열린 PR 없음. DELEGATION-02의 금융/기업 토글, 정지 옵션, 종료 보고가 main에 존재함을 소스 확인. 독립 테스트 재수행은 하지 않았으며 잔여 전략 차별화 및 예외/예산 검증은 AI 단계와 통합 단계에 남김.
