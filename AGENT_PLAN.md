@@ -1,3 +1,15 @@
+# 2026-12-07 — VISUAL-REBUILD / TITLE / AUDIO
+기준 main 6d2b946a4f2552bee6afafa6a5234be389868eb6, 게임 blob 75a3b29049c67d7cbba452873ebafa5403c8684e, 열린 PR 없음. 최신 AGENT_TEAM의 iPad 피드백 및 시청각 필수 범위 우선. 기존 render에 command-nav/workspace/clock/national 및 audioUI 호출이 있으나 타이틀은 여전히 select 입력폼, 지도는 각진 land clip과 paths 보로노이 전면 채색 및 terrainArt 반복 렌더. 호출 존재만으로 오디오 작동 판정 금지.
+## 다음 단일 PR: 자연 지형 + 시나리오 타이틀/HUD
+- render의 SVG land clip을 단일 재사용 가능한 곡선 해안 데이터로 분리. 기존 geoCenters, paths, regionNames, world[i], neighbors는 게임 좌표/선택용으로 유지. 연속 산맥·하천·음영을 독립 배경 레이어로 구성하고 기본 모드에서 terrainArt 반복 기호 제거. paths는 투명 클릭 영역 및 선택 강조로 사용, 세력 색은 낮은 불투명도 오버레이, 다른 소유국 경계만 강조(공유 변을 실제 paths 생성 폴리곤에서 추출). 수치 모드별 채색 유지. cityArt는 선택/주요 거점 및 확대에 따라 제한. 제주 본섬과 부속섬 및 남단 선택점이 clip 밖으로 사라지지 않게 확인. 지도 전체 맞춤은 zoom=1 및 mapscroll 위치 초기화. 지형은 개략 창작 표현으로 명시, 외부 데이터 정확성 주장 금지.
+- render의 screen!=='game' 분기를 시나리오 카드 → 세력 카드 → 난이도/신화 → 시작으로 교체. scenarios, chooseScenario, applyScenario, player, difficulty, myth, startGame, saveUI 재사용. 선택 상태 aria-pressed 및 키보드 접근, 이어하기/슬롯/가져오기 보존. 시작 전 reset 호출 금지, startGame에서만 초기화. clock/date 및 national 지표를 고정 HUD에 통합하고 작은 화면에서도 날짜/정지/시간 진행 접근 유지. 기존 16개 탭과 own/act 제한 보존.
+- 실행 기준: 모든 scenarios × 6 세력에서 선택값과 startGame 후 player/region/month=0 및 names 일치; 난이도/신화 유지, 이어하기 roundtrip. 지도 250개 ID 및 좌표 불변, 선택 제주/타국 및 7개 모드, zoom/전체 맞춤/교통망 토글 확인. 렌더 전후 snapshot 비교(의도한 UI 필드 제외), 짧은 tick, 기존 저장 복원. 768×1024 및 1024×768/데스크톱 실제 화면에서 날짜·시간·지도·제주·명령 접근 및 반복 기호 제거 확인; 미실행은 명시하고 통합 이관.
+## 후속 단일 PR: AUDIO-A1~A4
+- 기존 audioUI 호출 및 실제 정의/오디오 상태 먼저 감사, 중복 엔진 금지. 타이틀/평시/전쟁 음악을 screen 및 relation(player,owner).war 기반으로 전환; render/tick 반복마다 새 트랙 생성 금지. 독자 합성 또는 라이선스 확인된 음악만 사용. 사용자 클릭에서만 AudioContext resume, 하나의 음악 소스/스케줄러 유지. 버튼/선택은 사용자 입력 경로, 건설·연구·전투·사건은 build/research/전투 처리/event의 성공 경로에서 효과음 연결; 실패나 단순 render에는 성공음 금지, 대량 tick 효과음 제한. visibilitychange의 기존 stop/saveGame/render 보존하고 오디오 정지 추가. 음악/효과음 독립 볼륨·음소거는 별도 localStorage 설정 키, version 82 게임 저장 변경 금지. 오디오 미지원/저장 예외 시 게임 계속 실행.
+- 실행 기준: mock AudioContext로 최초 제스처 전 재생 0, 이후 단일 음악 소스, render 20회 중복 0, 타이틀→평시→전쟁→평시 전환, 숨김 시 정지 및 복귀 정책 확인. 각 효과음 성공 경로/실패 경로, 볼륨 독립·음소거·재로드 유지, 미지원 fallback, 기본 JS/tick/roundtrip. 실제 iPad 소리/제스처/백그라운드 검증은 별도 기록. 합성 음악 방향 및 볼륨 기본값은 개발 제안이며 사용자 승인된 최종 음원 아님.
+- 동일 head REVIEW/QA PASS 후 팀장 병합. 기존 기능 알파 명세 아래 보존. 정식 그래픽·오디오 완료는 실제 화면/청취 검증 이후만 선언.
+
+---
 # 2026-12-07 — 우선순위 갱신 / GRAPHICS-G2-G3-G5
 기준 main 3084e10ad1c2f7568e8a4931bb2fad2cf8a42529, 게임 blob d29755e4024e50247205006e19d415896baecd48. PR #6 병합 및 열린 PR 없음 확인. AGENT_TEAM 최신 사용자 확정 방향 우선. G1/G5 첫 패스와 명령 구조는 render의 command-nav/workspace/map-panel/management/event-strip 및 SVG 음영으로 소스 확인. 외교·군사도 diplomacyUI의 전쟁 목적/휴전 표시가 존재하므로 이전 대기 명세를 그대로 재구현하지 말고 선행 PR 결과를 확인한다. 실제 브라우저 및 QA 재실행은 하지 않았다.
 ## 다음 단일 PR: 지도 정보 레이어 + 도시 지휘 화면 (G2/G5 후속)
