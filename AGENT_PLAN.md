@@ -1,3 +1,10 @@
+# 2026-12-07 — AUDIO-CORRECTION (최신 사용자 실청취 피드백 우선)
+기준 main 4785f8846e5204bd6e31b754aa18edb1e1f2e909, 게임 blob 75a3b29049c67d7cbba452873ebafa5403c8684e, 열린 PR 없음. 아래 기존 지도/타이틀/HUD 우선순위 유지. 최신 AGENT_TEAM의 사운드 규정은 아래 AUDIO-A1~A4 중 합성 음악 허용 문구보다 우선한다.
+- 지도/타이틀 PR에 최소 안전 조치 포함: soundPrefs.music 기본 .35를 0으로 변경하는 것만으로는 기존 haedong.audio 설정에 저장된 .35가 남으므로 musicBeat 및 audioStart의 기존 반복 음악 스케줄러 자체를 비활성화. soundNote는 효과음에만 사용 가능. audioSetting/audioUI의 효과음 독립 제어 유지, 대체 음원 미확보 상태를 UI에 표시. 기존 게임 저장 및 효과음 설정 보존.
+- 후속 AUDIO PR: 타이틀 국악·관현악, 평시 가야금/대금/현악, 전쟁 북·타악 중심의 실제 녹음 또는 고품질 샘플 음원만 연결. 음원별 제작자/출처/라이선스/재배포 허용 근거를 저장소에 기록하고 확인되지 않은 파일은 포함하지 않는다. screen 및 relation의 전쟁 상태를 재사용하고 audioStart/audioSetting/audioUI를 단일 재생 관리자로 연결. visibilitychange의 기존 stop/saveGame/render 유지 및 오디오 정지 추가. 음원 미확보 시 무음 유지, 합성 반복으로 대체 금지.
+- 테스트: 새 설정 및 기존 music=.35 저장 fixture 모두 클릭/설정 변경/render 20회/tick에서 기존 musicBeat 재생 0, 효과음은 설정에 따라 작동. 대체 음원 확보 후 타이틀/평시/전쟁 전환, 단일 재생, 숨김 정지, 사용자 제스처, 독립 음량 및 저장 복구 검증. 실제 청취와 iPad 음량 확인 전 완료 선언 금지. 기본 JS/tick/roundtrip 및 동일 head 독립 PASS 유지. 음원 확보 여부는 아직 확인되지 않았으며 구체 음원 선정은 후속 작업.
+
+---
 # 2026-12-07 — VISUAL-REBUILD / TITLE / AUDIO
 기준 main 6d2b946a4f2552bee6afafa6a5234be389868eb6, 게임 blob 75a3b29049c67d7cbba452873ebafa5403c8684e, 열린 PR 없음. 최신 AGENT_TEAM의 iPad 피드백 및 시청각 필수 범위 우선. 기존 render에 command-nav/workspace/clock/national 및 audioUI 호출이 있으나 타이틀은 여전히 select 입력폼, 지도는 각진 land clip과 paths 보로노이 전면 채색 및 terrainArt 반복 렌더. 호출 존재만으로 오디오 작동 판정 금지.
 ## 다음 단일 PR: 자연 지형 + 시나리오 타이틀/HUD
