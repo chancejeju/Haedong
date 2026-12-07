@@ -1,3 +1,14 @@
+# 2026-12-07 — 2.0 PREVIEW 우선 실행 명세
+기준 main 3984264c6b0b20d0f6a658ef92c62d876cba10b1, 게임 blob f10f3447e006357f555bf77cb1c68a73e2926301. 열린 PR #10 head a2d22d2ea368758b3a0643404f12a752f5eb623e (시나리오 선택/지도 정리). 최신 AGENT_TEAM의 사용자 플레이 테스트 우선 규칙이 아래 기존 정식 범위보다 우선한다. PR #10의 자체 stub 결과는 독립 PASS가 아니며 병합 전 동일 head 검수/QA 필요. 새 PR은 병합 이후에만 생성.
+## P0 — 다음 단일 PR: 화면 구조와 조작
+- PR #10 병합 후 render의 .command-nav/.workspace/.management/.event-strip/.mapscroll 및 기존 clock/national 출력 재사용. 상단 날짜·시간·국가 수치를 고정하고 지도 중심 면적 확대, 좌측 기존 탭을 핵심 카테고리로 묶되 모든 기존 tab 값과 행동 경로 유지. 우측 선택 지역 요약과 상세 독립 스크롤, 하단 최근 기록. render의 기존 scroll 위치 및 details 상태 복원 유지. 44px 터치 영역, 768×1024/1024×768 및 데스크톱에서 HUD·지도·명령 접근 가능하도록 CSS breakpoint 조정. 저장 스키마 변경 없음.
+- 테스트: 시작/이어하기, 기존 탭 전수 순회, 내 지역/타국 선택 및 권한 유지, 시간 진행/정지, render 반복 후 스크롤·선택 유지. 실제 브라우저 가능 시 두 iPad 크기와 데스크톱 캡처 및 겹침/가독성 확인; 불가능하면 미실행 명시. JS 실행, tick 3회, snapshot/restore roundtrip 필수.
+## P1 — 지도 최소 개선 + 핵심 동작/저장 확인
+- render SVG의 geoCenters/paths/world 및 zoom/mode 유지, 반복 지형 장식 제거는 PR #10 결과 재사용. 자연 해안선/연속 지형 최소 개선, 정치 경계 분리, 제주 선택 강조 및 전체 맞춤. 250 지역 ID/좌표와 기존 모드/선택 유지. 최종 에셋은 이관.
+- 시작→지역 선택→tick→경제·건설·연구·위임·외교·군사 탭 및 기존 행동 접근→저장→복구의 짧은 시나리오 실행. snapshot/restore의 version 82 유지; saveGame/slotSave/slotLoad 및 기존 가져오기 경로에서 정상 저장 복원 확인. 손상 저장으로 현재 진행 손실이 재현되면 해당 치명적 경로만 수정하고 실패 전후 snapshot 비교. 장기 마이그레이션/밸런스는 이관.
+- 동일 head REVIEW/QA PASS 및 expected_head_sha 병합 후 main 재조회, 실제 배포 페이지가 해당 변경을 제공하는지 확인하고 확인 링크 전달. 배포 미확인 시 Preview 완료 선언 금지. 기존 기능 제거 금지. 정식 잔여 기능·최종 음원/에셋·장기 검증은 사용자 확인 이후 P2로 이관. 아래 기존 명세 보존.
+
+---
 # 2026-12-07 — AUDIO-CORRECTION (최신 사용자 실청취 피드백 우선)
 기준 main 4785f8846e5204bd6e31b754aa18edb1e1f2e909, 게임 blob 75a3b29049c67d7cbba452873ebafa5403c8684e, 열린 PR 없음. 아래 기존 지도/타이틀/HUD 우선순위 유지. 최신 AGENT_TEAM의 사운드 규정은 아래 AUDIO-A1~A4 중 합성 음악 허용 문구보다 우선한다.
 - 지도/타이틀 PR에 최소 안전 조치 포함: soundPrefs.music 기본 .35를 0으로 변경하는 것만으로는 기존 haedong.audio 설정에 저장된 .35가 남으므로 musicBeat 및 audioStart의 기존 반복 음악 스케줄러 자체를 비활성화. soundNote는 효과음에만 사용 가능. audioSetting/audioUI의 효과음 독립 제어 유지, 대체 음원 미확보 상태를 UI에 표시. 기존 게임 저장 및 효과음 설정 보존.
